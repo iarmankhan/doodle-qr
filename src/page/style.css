@@ -1,0 +1,745 @@
+@font-face {
+  font-family: Andika;
+  font-weight: 400;
+  src: url(../../vendor/andika-latin-400-normal.woff2) format('woff2');
+}
+@font-face {
+  font-family: Andika;
+  font-weight: 700;
+  src: url(../../vendor/andika-latin-700-normal.woff2) format('woff2');
+}
+/* The desk is a flat field paired with the ink; app.js swaps both together. Everything else is ink or white paper. */
+:root {
+  --ink: #000;
+  --desk: #ffd22e;
+  --paper: #fff;
+  --gutter: 54px;
+  --round: 13px;
+  color-scheme: light;
+}
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+[hidden] {
+  display: none !important;
+}
+html {
+  background: var(--desk);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+html,
+body {
+  transition: background-color 0.35s;
+}
+body {
+  margin: 0;
+  background: var(--desk);
+  color: var(--ink);
+  font:
+    700 15px/1.3 Andika,
+    sans-serif;
+  overflow-x: clip;
+}
+h1,
+p,
+fieldset,
+legend {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+button,
+input {
+  font: inherit;
+  color: inherit;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  padding: 0;
+}
+button {
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+button:disabled {
+  cursor: default;
+}
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+  border-radius: 8px;
+}
+svg {
+  display: block;
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.icon {
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+main {
+  --rest: 280px; /* what shares the first screen with the paper: name, fields, style, dock, gaps */
+  --side: max(230px, min(100vw - 32px, 640px, 100vh - var(--rest) - env(safe-area-inset-top, 0px)));
+  display: grid;
+  grid-template: 'head' 'fields' 'looks' 'sheet' 'dock' 'pens' 'saves' 'foot' / minmax(0, 640px);
+  justify-content: center;
+  align-content: start;
+  padding: calc(8px + env(safe-area-inset-top, 0px)) calc(16px + env(safe-area-inset-right, 0px))
+    calc(20px + env(safe-area-inset-bottom, 0px)) calc(16px + env(safe-area-inset-left, 0px));
+}
+@supports (height: 1svh) {
+  main {
+    --side: max(230px, min(100vw - 32px, 640px, 100svh - var(--rest) - env(safe-area-inset-top, 0px)));
+  }
+}
+
+.head {
+  grid-area: head;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 38px;
+}
+h1 svg {
+  height: 32px;
+  width: auto;
+}
+.status {
+  display: flex;
+  align-items: center;
+  justify-content: end;
+  gap: 6px;
+  text-align: right;
+}
+#messageNote {
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 1.2;
+  text-align: right;
+}
+.status svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+
+.fields {
+  grid-area: fields;
+}
+.field {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--gutter) minmax(0, 1fr) 44px;
+  align-items: baseline;
+}
+.label {
+  display: block;
+}
+.field label {
+  height: 44px;
+  font-size: 18px;
+  line-height: 44px;
+  font-weight: 400;
+  cursor: text;
+}
+[data-hand] > svg,
+#shuffleName > svg,
+#replayName > svg {
+  display: inline-block;
+}
+.field input {
+  width: 100%;
+  height: 44px;
+  font-size: 18px;
+  font-weight: 700;
+  outline: 0;
+  text-overflow: ellipsis;
+}
+.field input::placeholder {
+  color: var(--ink);
+  opacity: 1;
+  font-weight: 400;
+}
+.field .rule {
+  position: absolute;
+  left: var(--gutter);
+  right: 0;
+  bottom: 2px;
+  width: calc(100% - var(--gutter));
+  height: 6px;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+.field input:focus ~ .rule {
+  stroke-width: 4.5;
+}
+.rule path {
+  vector-effect: non-scaling-stroke;
+}
+.rule .bad {
+  display: none;
+}
+.field input[aria-invalid='true'] ~ .rule .bad {
+  display: inline;
+}
+.field input[aria-invalid='true'] ~ .rule .good {
+  display: none;
+}
+.clear {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  align-self: center;
+}
+.clear .icon {
+  width: 18px;
+  height: 18px;
+  stroke-width: 3.4;
+}
+.field input:placeholder-shown ~ .clear {
+  visibility: hidden;
+}
+
+/* The paper, with the pages already drawn lying under it. */
+.sheet {
+  grid-area: sheet;
+  position: relative;
+  justify-self: center;
+  width: var(--side);
+  aspect-ratio: 1;
+  margin: 12px 0 10px;
+}
+.sheet > div {
+  position: absolute;
+  inset: 0;
+}
+.page {
+  background: var(--paper);
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.1),
+    0 10px 18px -10px rgb(0 0 0 / 0.4);
+}
+.page svg,
+.page canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.under {
+  background: var(--paper);
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.16);
+  opacity: 0;
+  transition:
+    transform 0.35s cubic-bezier(0.2, 0.8, 0.3, 1),
+    opacity 0.2s;
+}
+.sheet[data-past='1'] .under:nth-child(2),
+.sheet[data-past='2'] .under {
+  opacity: 1;
+}
+.sheet[data-past='1'] .under:nth-child(2) {
+  transform: rotate(-1.3deg);
+}
+.sheet[data-past='2'] .under:nth-child(1) {
+  transform: rotate(1.6deg);
+}
+.sheet[data-past='2'] .under:nth-child(2) {
+  transform: rotate(-1.3deg);
+}
+.sheet[aria-busy='true'] #art svg {
+  opacity: 0;
+}
+.sketch {
+  color: var(--ink);
+  pointer-events: none;
+  opacity: 0.42;
+  transition: opacity 0.7s;
+}
+.sketch.done {
+  opacity: 0;
+}
+.sketch svg {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 0.34;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.sketch path {
+  stroke-dasharray: 1;
+  animation: draw linear both;
+}
+.sketch g {
+  transition: opacity 0.2s;
+}
+.sketch .rubbed {
+  opacity: 0;
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  1% {
+    opacity: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+.oops {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 14px;
+  padding: 12%;
+  text-align: center;
+  font-size: 17px;
+  font-weight: 400;
+}
+.oops > svg {
+  width: 34%;
+  min-width: 84px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 0.62;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.dock {
+  grid-area: dock;
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) 64px;
+  gap: 6px;
+}
+.side {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 5px;
+  height: 58px;
+}
+.side .icon {
+  width: 28px;
+  height: 28px;
+}
+.side > span {
+  height: 17px;
+}
+.side:disabled {
+  opacity: 0.3;
+}
+#shuffle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  height: 58px;
+  border-radius: var(--round);
+  background: var(--ink);
+  color: var(--desk);
+  transition:
+    background-color 0.35s,
+    transform 0.12s;
+}
+#shuffle .icon {
+  width: 30px;
+  height: 30px;
+}
+#shuffle:active {
+  transform: scale(0.975);
+}
+#shuffle[aria-disabled='true'] {
+  cursor: default;
+}
+#shuffle[aria-disabled='true'] .icon {
+  animation: scribble 0.9s steps(3) infinite;
+}
+#shuffle:disabled {
+  opacity: 0.3;
+}
+@keyframes scribble {
+  0% {
+    transform: rotate(-8deg);
+  }
+  50% {
+    transform: rotate(6deg) translateX(3px);
+  }
+  100% {
+    transform: rotate(-8deg);
+  }
+}
+
+.pens,
+.saves {
+  display: grid;
+  grid-template-columns: var(--gutter) minmax(0, 1fr);
+  align-items: center;
+}
+.pens {
+  grid-area: pens;
+  margin-top: 12px;
+}
+.saves {
+  grid-area: saves;
+  margin-top: 10px;
+}
+/* Pens tried out on scrap: the one in use is ringed. */
+.inks {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(44px, 1fr));
+}
+.inks label {
+  position: relative;
+  height: 50px;
+  display: grid;
+  place-items: center;
+}
+.inks input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.inks svg {
+  width: 56px;
+  max-width: 100%;
+  height: 48px;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+  overflow: visible;
+}
+.inks .swatch {
+  stroke: var(--c);
+  stroke-width: 5;
+}
+.inks .ring {
+  stroke: var(--ink);
+  stroke-width: 2.6;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+}
+.inks input:checked + svg .ring {
+  stroke-dashoffset: 0;
+  opacity: 1;
+  transition: stroke-dashoffset 0.35s ease-out;
+}
+.inks input:focus-visible + svg {
+  outline: 3px solid var(--ink);
+  outline-offset: 1px;
+  border-radius: 8px;
+}
+/* The style in use is ringed, like the ink. */
+.pens.looks {
+  grid-area: looks;
+  margin-top: 6px;
+}
+.choices {
+  display: flex;
+  gap: 10px;
+  margin-left: 4px;
+}
+.choices label {
+  position: relative;
+  flex: 0 0 106px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  line-height: 1;
+}
+.choices input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.choices span > svg {
+  display: inline-block;
+}
+.choices label > * {
+  pointer-events: none;
+}
+.choices label > input {
+  pointer-events: auto;
+}
+.choices .ring {
+  position: absolute;
+  inset: 0;
+  width: 106px;
+  height: 44px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  overflow: visible;
+}
+.choices .ring path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+}
+.choices input:checked ~ .ring path {
+  stroke-dashoffset: 0;
+  opacity: 1;
+  transition: stroke-dashoffset 0.35s ease-out;
+}
+.choices input:focus-visible ~ .ring {
+  outline: 3px solid var(--ink);
+  outline-offset: 1px;
+  border-radius: 8px;
+}
+.inks .tint {
+  stroke: none;
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+[data-look='icons'] .inks .tint {
+  opacity: 1;
+}
+.files {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+.file {
+  position: relative;
+  overflow: hidden;
+  height: 56px;
+  padding: 0 4px;
+  background: var(--paper);
+  border-radius: var(--round);
+  box-shadow: inset 0 0 0 2.5px var(--ink);
+  font-size: 18px;
+  line-height: 1.1;
+  transition:
+    opacity 0.15s,
+    transform 0.12s,
+    background-color 0.15s;
+}
+.file small {
+  display: block;
+  font-size: 13px;
+  font-weight: 400;
+  margin-top: 2px;
+}
+.file:disabled {
+  opacity: 0.42;
+  transition-delay: 0.3s;
+}
+.file:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.file[data-ready] {
+  background: var(--ink);
+  color: var(--desk);
+}
+#video::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 7px;
+  background: var(--ink);
+  transform: scaleX(var(--done, 0));
+  transform-origin: left;
+}
+.foot {
+  grid-area: foot;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 16px;
+  margin: 8px 0 0 var(--gutter);
+}
+#share {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 48px;
+}
+#share .icon {
+  width: 24px;
+  height: 24px;
+}
+.credit {
+  display: grid;
+  align-content: center;
+  justify-items: end;
+  gap: 4px;
+  min-height: 48px;
+  color: inherit;
+  text-decoration: none;
+}
+#saveNote {
+  grid-column: 1 / -1;
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 18px;
+  min-height: 18px;
+  margin-top: 6px;
+}
+#saveNote a {
+  color: inherit;
+  font-weight: 700;
+}
+@media (hover: hover) {
+  .file:hover:not(:disabled):not([data-ready]) {
+    background: color-mix(in srgb, var(--desk) 35%, var(--paper));
+  }
+  .credit:hover > :last-child {
+    box-shadow: 0 2px var(--ink);
+  }
+  .side:hover:not(:disabled) .icon {
+    transform: translateY(-2px);
+  }
+}
+
+/* Room to spare on a tall phone. */
+@media (min-height: 760px) and (max-aspect-ratio: 1/1) {
+  main {
+    --rest: 316px;
+    min-height: 100vh;
+    min-height: 100svh;
+    align-content: space-between;
+    padding-bottom: calc(26px + env(safe-area-inset-bottom, 0px));
+  }
+  h1 svg {
+    height: 40px;
+  }
+  .head {
+    min-height: 48px;
+  }
+  .field input,
+  .clear,
+  .field label {
+    height: 48px;
+  }
+  .field label {
+    line-height: 48px;
+  }
+}
+@media (min-width: 760px) and (min-aspect-ratio: 1/1) {
+  main {
+    --gutter: 66px;
+    --side: min(100vh - 64px, 100vw - 470px, 860px);
+    grid-template:
+      'head sheet' 1fr 'fields sheet' auto 'looks sheet' auto 'dock sheet' auto 'pens sheet' auto 'saves sheet' auto 'foot sheet' auto / minmax(
+        320px,
+        400px
+      )
+      var(--side);
+    justify-content: center;
+    align-content: center;
+    column-gap: clamp(36px, 6vw, 88px);
+    min-height: 100vh;
+    padding-block: 32px;
+  }
+  .sheet {
+    margin: 0;
+  }
+  .head {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 18px;
+    padding-bottom: 24px;
+  }
+  h1 svg {
+    height: auto;
+    width: 100%;
+  }
+  .status {
+    font-size: 17px;
+    justify-content: start;
+  }
+  #messageNote {
+    text-align: left;
+  }
+  .status svg {
+    width: 24px;
+    height: 24px;
+  }
+  .field + .field {
+    margin-top: 6px;
+  }
+  .pens.looks {
+    margin-top: 16px;
+  }
+  .dock {
+    margin-top: 20px;
+  }
+  .pens {
+    margin-top: 18px;
+  }
+  .saves {
+    margin-top: 14px;
+  }
+  #shuffle,
+  .side {
+    height: 66px;
+  }
+}
+@media (min-width: 760px) and (max-height: 560px) and (min-aspect-ratio: 1/1) {
+  main {
+    padding-block: 16px;
+    --side: min(100vh - 32px, 100vw - 420px);
+  }
+  h1 svg {
+    width: 200px;
+  }
+  .head {
+    padding-bottom: 8px;
+    gap: 8px;
+  }
+  .dock {
+    margin-top: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

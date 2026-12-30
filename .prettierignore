@@ -1,0 +1,7 @@
+dist/
+deploy/public/
+vendor/
+# Laid out by hand
+src/page/index.html
+src/engine/doodle-art.js
+src/engine/icon-art.js

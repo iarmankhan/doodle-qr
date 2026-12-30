@@ -1,0 +1,10 @@
+node_modules/
+dist/
+deploy/public/
+deploy/beacon-token
+.cloudflare/
+.wrangler/
+.env*
+__pycache__/
+.venv/
+.DS_Store
