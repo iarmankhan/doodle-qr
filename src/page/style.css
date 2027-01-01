@@ -13,7 +13,7 @@
   --ink: #000;
   --desk: #ffd22e;
   --paper: #fff;
-  --gutter: 54px;
+  --gutter: 74px;
   --round: 13px;
   color-scheme: light;
 }
@@ -660,7 +660,7 @@ h1 svg {
 }
 @media (min-width: 760px) and (min-aspect-ratio: 1/1) {
   main {
-    --gutter: 66px;
+    --gutter: 78px;
     --side: min(100vh - 64px, 100vw - 470px, 860px);
     grid-template:
       'head sheet' 1fr 'fields sheet' auto 'looks sheet' auto 'dock sheet' auto 'pens sheet' auto 'saves sheet' auto 'foot sheet' auto / minmax(

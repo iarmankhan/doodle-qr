@@ -249,12 +249,12 @@ async function generate({ keep = false } = {}) {
   const fitting = look === 'icons' ? versionFor(text) !== null : fits(text, 5);
   note();
   const problem = !text
-    ? 'Paste a link and I’ll draw it.'
+    ? 'Enter a QR value and I’ll draw it.'
     : fitting
       ? ''
       : look === 'doodle' && versionFor(text)
-        ? 'That link is too long to doodle. Try the icons style, or a shorter link.'
-        : 'That link is too long to doodle. Try a shorter one.';
+        ? 'That value is too long to doodle. Try the icons style, or a shorter value.'
+        : 'That value is too long to doodle. Try a shorter one.';
   $('link').setAttribute('aria-invalid', String(!!problem && !!text));
   $('shuffle').disabled = !!problem;
   // A code for the old link must not be downloadable once the link has changed.
