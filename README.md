@@ -4,6 +4,8 @@ Type a link and get a QR code drawn in marker. The lettering and doodles are the
 
 Try it at **[qr.arman.wtf](https://qr.arman.wtf)**.
 
+Already have a QR code? Use the QR icon at the right of the link field to select an image. The browser reads its text locally so you can redraw it in either style.
+
 There are two styles, five inks, and you can save the result as a PNG, an SVG or a video of the code being drawn. The whole thing is one HTML file that runs in your browser. Your link is never sent anywhere.
 
 | Doodle                                                                   | Icons                                                                    |
