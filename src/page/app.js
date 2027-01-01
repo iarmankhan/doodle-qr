@@ -37,8 +37,12 @@ const state = { look: 'doodle', ink: INKS.Black, shown: null, past: [], next: nu
 
 // ---- What the person typed -----------------------------------------------
 
+// Preserve the scanned payload, including bare domains, whitespace and CRLF.
+let scanned = null;
+
 /** "example.com/x" is meant as a link, so give it a scheme phones will open. */
 function linkText() {
+  if (scanned !== null) return scanned;
   const raw = $('link').value.trim();
   return /^[a-z0-9-]+(\.[a-z0-9-]+)+(:\d+)?([/?#].*)?$/i.test(raw) ? `https://${raw}` : raw;
 }
@@ -314,16 +318,72 @@ const typing = () => {
     timer = setTimeout(generate, 350);
   } else generate();
 };
+let revision = 0;
+function edited() {
+  revision++;
+  scanned = null;
+  $('importNote').textContent = '';
+}
+$('link').addEventListener('input', edited);
+$('upload').addEventListener('click', () => $('image').click());
+$('image').addEventListener('change', async () => {
+  const file = $('image').files[0];
+  if (!file) return;
+  $('image').value = '';
+  const request = ++revision;
+  const note = $('importNote');
+  note.textContent = 'Reading image…';
+  const url = URL.createObjectURL(file);
+  try {
+    const image = new Image();
+    image.src = url;
+    await image.decode();
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    // Dense pen strokes can look like separate modules at export resolution.
+    // Try camera-sized views first, then look for smaller codes inside photos.
+    let code;
+    const longest = Math.max(image.naturalWidth, image.naturalHeight);
+    for (const side of [430, 215, 720, 1600]) {
+      if (request !== revision) return;
+      const scale = side / longest;
+      const w = (canvas.width = Math.max(1, Math.round(image.naturalWidth * scale)));
+      const h = (canvas.height = Math.max(1, Math.round(image.naturalHeight * scale)));
+      ctx.imageSmoothingQuality = 'high';
+      ctx.fillStyle = 'white';
+      ctx.fillRect(0, 0, w, h);
+      ctx.drawImage(image, 0, 0, w, h);
+      code = jsQR(ctx.getImageData(0, 0, w, h).data, w, h);
+      if (code?.data) break;
+      await new Promise((resolve) => setTimeout(resolve));
+    }
+    if (request !== revision) return;
+    if (!code?.data) {
+      note.textContent = 'No readable QR. Try a closer crop.';
+      return;
+    }
+    scanned = code.data;
+    $('link').value = scanned;
+    note.textContent = 'QR value imported';
+    typing();
+  } catch {
+    if (request === revision) note.textContent = 'Cannot read image. Try PNG or JPEG.';
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+});
+
 for (const id of ['link', 'message']) {
   $(id).addEventListener('input', typing);
   // Done on a phone keyboard: put it away.
   $(id).addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' && !e.isComposing) $(id).blur();
+    if (id === 'message' && e.key === 'Enter' && !e.isComposing) $(id).blur();
   });
 }
 for (const button of document.querySelectorAll('[data-clears]'))
   button.addEventListener('click', () => {
     const field = $(button.dataset.clears);
+    if (field.id === 'link') edited();
     field.value = '';
     field.focus();
     typing();

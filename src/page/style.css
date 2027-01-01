@@ -52,6 +52,7 @@ legend {
   min-width: 0;
 }
 button,
+textarea,
 input {
   font: inherit;
   color: inherit;
@@ -167,7 +168,7 @@ h1 svg {
 #replayName > svg {
   display: inline-block;
 }
-.field input {
+.field :is(input, textarea) {
   width: 100%;
   height: 44px;
   font-size: 18px;
@@ -175,7 +176,7 @@ h1 svg {
   outline: 0;
   text-overflow: ellipsis;
 }
-.field input::placeholder {
+.field :is(input, textarea)::placeholder {
   color: var(--ink);
   opacity: 1;
   font-weight: 400;
@@ -194,7 +195,7 @@ h1 svg {
   stroke-linecap: round;
   pointer-events: none;
 }
-.field input:focus ~ .rule {
+.field :is(input, textarea):focus ~ .rule {
   stroke-width: 4.5;
 }
 .rule path {
@@ -203,10 +204,10 @@ h1 svg {
 .rule .bad {
   display: none;
 }
-.field input[aria-invalid='true'] ~ .rule .bad {
+.field :is(input, textarea)[aria-invalid='true'] ~ .rule .bad {
   display: inline;
 }
-.field input[aria-invalid='true'] ~ .rule .good {
+.field :is(input, textarea)[aria-invalid='true'] ~ .rule .good {
   display: none;
 }
 .clear {
@@ -221,7 +222,7 @@ h1 svg {
   height: 18px;
   stroke-width: 3.4;
 }
-.field input:placeholder-shown ~ .clear {
+.field :is(input, textarea):placeholder-shown ~ .clear {
   visibility: hidden;
 }
 
@@ -649,7 +650,7 @@ h1 svg {
   .head {
     min-height: 48px;
   }
-  .field input,
+  .field :is(input, textarea),
   .clear,
   .field label {
     height: 48px;
@@ -742,4 +743,29 @@ h1 svg {
     animation: none !important;
     transition: none !important;
   }
+}
+
+#link {
+  resize: vertical;
+  min-height: 44px;
+  padding: 10px 0;
+  line-height: 24px;
+}
+.field:has(#upload) {
+  grid-template-columns: var(--gutter) minmax(0, 1fr) 44px 44px;
+}
+#upload {
+  display: grid;
+  place-items: center;
+  align-self: center;
+  height: 44px;
+}
+#upload .icon {
+  width: 23px;
+  height: 23px;
+  stroke-width: 2.3;
+}
+#importNote {
+  margin-left: var(--gutter);
+  font-size: 14px;
 }

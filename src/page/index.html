@@ -42,10 +42,13 @@
   <div class="fields">
     <div class="field">
       <label for="link" data-hand="link" data-unit="3.6"><span class="sr">Link</span></label>
-      <input id="link" type="text" inputmode="url" enterkeyhint="done" value="https://example.com" placeholder="paste a link" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="oopsText">
+      <textarea id="link" rows="1" placeholder="paste a link" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="oopsText">https://example.com</textarea>
       <button class="clear" type="button" data-clears="link" aria-label="Clear link"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.500q8 7 16 15.500M20 4q-9 7-16 16"/></svg></button>
+      <button id="upload" type="button" aria-label="Scan QR from image" title="Scan QR from image"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h6v6H3zM15 3h6v6h-6zM3 15h6v6H3zM14 14h3v3h4M14 20v1m6 0h1m0-8v1"/></svg></button>
       <svg class="rule" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><path class="good" d="M0 3.500C22 2 40 4.200 62 3S90 2.500 100 3.400"/><path class="bad" d="M0 3q2-5 4 0t4 0 4 0 4 0 4 0 4 0 4 0 4 0 4 0 4 0 4 0 4 0 4 0 4 0 4 0 4 0 4 0 4 0 4 0 4 0 4 0 4 0 4 0 4 0 4 0"/></svg>
     </div>
+    <input type="file" id="image" accept="image/*" hidden>
+    <p id="importNote" role="status"></p>
     <div class="field">
       <label for="message" data-hand="says" data-unit="3.6"><span class="sr">Message on the code, optional</span></label>
       <input id="message" type="text" maxlength="44" enterkeyhint="done" autocomplete="off" aria-describedby="messageNote">
